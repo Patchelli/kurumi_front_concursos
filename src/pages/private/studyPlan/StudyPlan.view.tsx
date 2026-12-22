@@ -16,6 +16,10 @@ const TYPE_SLUG: Record<string, string> = { Teoria: 'teoria', Questões: 'questo
 const TODAY = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
 const localToday = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
 const LOCAL_DATE = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
+const scheduledDateLabel = (value: string) => {
+  const [year, month, day] = value.slice(0, 10).split('-').map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+};
 
 export function StudyPlanView({ journey, loading, configuration, routineBlocks, nodeStudy, questionNotebooks, onSaveConfiguration, onCompleteBlock, onSaveNodeStudy, onSaveCognitivePairing, onQuestionsSaved, onListResources, onSaveResource, onDeleteResource, onBack, onOverview, onOpenContent, onOpenCapsule, onOpenSimulados, onOpenSubject }: StudyPlanViewProps) {
   const [completed, setCompleted] = useState<Set<number>>(new Set());
@@ -220,6 +224,7 @@ export function StudyPlanView({ journey, loading, configuration, routineBlocks, 
                   const studyingNow = pomodoro.running && pomodoro.activeTopicId === block.topic.id;
                   const slug = TYPE_SLUG[block.type] ?? 'teoria';
                   const scheduleDate = (block as { scheduledFor?: string }).scheduledFor?.slice(0, 10);
+                  const futureDate = scheduleDate && scheduleDate > tomorrowIso ? scheduledDateLabel(scheduleDate) : null;
                   const group = tab !== 'novo' ? (!scheduleDate || scheduleDate === todayIso ? 'Hoje' : scheduleDate === tomorrowIso ? 'Amanhã' : scheduleDate < todayIso ? 'Atrasadas' : 'Futuras') : '';
                   const showGroup = group && group !== lastScheduleGroup;
                   lastScheduleGroup = group;
@@ -257,6 +262,7 @@ export function StudyPlanView({ journey, loading, configuration, routineBlocks, 
                         <div className="sp-block-meta">
                           <span className={`sp-type sp-type--${slug}`}>{block.type}</span>
                           <span className="sp-block-subject">{block.subject}</span>
+                          {futureDate && <time className="sp-block-subject" dateTime={scheduleDate}>Agendada: {futureDate}</time>}
                         </div>
                           <div className="sp-block-title-row">
                             <strong className="sp-block-title">{(block as { displayTitle?: string }).displayTitle ?? block.topic.title}</strong>
