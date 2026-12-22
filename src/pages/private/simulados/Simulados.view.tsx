@@ -7,6 +7,7 @@ import type { SimuladosViewProps } from './Simulados.type';
 import { JourneyMobileMenu } from '@components/layout/JourneyMobileMenu';
 import { simuladosTokens as t } from './Simulados.tokens';
 import { ConfirmDialog } from '@components/dialog/ConfirmDialog';
+import { journeySubjectGroupService, type GroupAssessmentResult } from '@business/service/JourneySubjectGroup.service';
 
 /* ── Constants ── */
 const MOTIVOS = [
@@ -232,7 +233,15 @@ export function SimuladosView({
   const [form, setForm] = useState<FormState>(() => emptyForm(areaIds));
   const [expandedMateria, setExpandedMateria] = useState<Set<number>>(new Set());
   const [expandedResult, setExpandedResult] = useState<number | null>(null);
+  const [groupResults, setGroupResults] = useState<Record<number, GroupAssessmentResult[]>>({});
   const [deletingId, setDeletingId] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!expandedResult || !journey || groupResults[expandedResult]) return;
+    journeySubjectGroupService.results(journey.id, expandedResult)
+      .then(result => setGroupResults(previous => ({ ...previous, [expandedResult]: result })))
+      .catch(() => setGroupResults(previous => ({ ...previous, [expandedResult]: [] })));
+  }, [expandedResult, journey, groupResults]);
 
   const totalFormQuestoes = Math.max(0, parseInt(form.totalQuestoes, 10) || 0);
   const acertosForm = Math.max(0, Math.min(parseInt(form.acertosTotal, 10) || 0, totalFormQuestoes));
@@ -514,6 +523,14 @@ export function SimuladosView({
                           </div>
                         );
                       })}
+                      {groupResults[e.id]?.length > 0 && <div className={t.materiaDetailBlock}>
+                        <strong>Grupos de disciplinas</strong>
+                        {groupResults[e.id].map(group => <div key={group.groupId} className={t.materiaRow}>
+                          <span className={t.materiaName}>{group.groupName}</span>
+                          <span className={t.materiaDetail}>{group.simpleAccuracy === null ? 'Sem resultado' : `${group.correctAnswers}/${group.validQuestions} · ${group.simpleAccuracy.toFixed(1)}%`}</span>
+                          <span className={t.materiaDetail}>{({ MinimumMet:'Mínimo atingido', MinimumNotMet:'Mínimo não atingido', Partial:'Resultado parcial', NotEvaluated:'Não avaliado', NoMinimum:'Sem mínimo', MetricIncompatible:'Métrica não verificável' }[group.status] ?? 'Dados insuficientes')}</span>
+                        </div>)}
+                      </div>}
                     </div>
                   )}
                 </article>
