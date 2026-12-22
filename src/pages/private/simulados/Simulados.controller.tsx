@@ -41,6 +41,7 @@ export function SimuladosController() {
       onOpenStudyPlan={() => navigate(`/jornadas/${id}/plano`)}
       onOpenContent={() => navigate(`/jornadas/${id}/materias`)}
       onOpenCapsule={() => navigate(`/jornadas/${id}/capsulas`)}
+      onOpenTrajectory={() => navigate(`/jornadas/${id}/rota`)}
     />
   );
 }

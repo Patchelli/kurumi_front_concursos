@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { StudyActivityType } from '@business/service/SyllabusNodeStudy.service';
 
 type StudyProps = {
   mode?: 'study';
@@ -8,7 +9,7 @@ type StudyProps = {
   previousSummary?: string | null;
   previousLocation?: string | null;
   onClose(): void;
-  onConfirm(schedule: boolean, date: string, completedMinutes: number, completed: boolean, summary: string, studyLocation: string): void;
+  onConfirm(schedule: boolean, date: string, completedMinutes: number, completed: boolean, summary: string, studyLocation: string, activityType: StudyActivityType): void;
   onClearPending?(): void;
 };
 
@@ -69,6 +70,7 @@ export function ReviewDialog(props: Props) {
   const [summary, setSummary] = useState('');
   const [studyLocation, setStudyLocation] = useState('');
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const [activityType, setActivityType] = useState<StudyActivityType>('Theory');
 
   const date = customDate || (() => {
     const d = new Date();
@@ -193,6 +195,13 @@ export function ReviewDialog(props: Props) {
               onChange={e => setCompletedMinutes(Math.max(1, Number(e.target.value) || 1))}
             />
           </label>
+          <label className="sb-review-field">
+            <span>Tipo de estudo</span>
+            <select value={activityType} onChange={e => setActivityType(e.target.value as StudyActivityType)}>
+              <option value="Theory">Teoria</option>
+              <option value="Practice">Prática</option>
+            </select>
+          </label>
 
           <label className="sb-review-toggle">
             <input type="checkbox" checked={completed} onChange={e => setCompleted(e.target.checked)} />
@@ -226,7 +235,7 @@ export function ReviewDialog(props: Props) {
             <button className="sb-review-clear-pending" onClick={props.onClearPending}>Desmarcar pendência</button>
           )}
           <button onClick={props.onClose}>Cancelar</button>
-          <button className="filled-button" onClick={() => props.onConfirm(completed && schedule, date, completedMinutes, completed, summary, studyLocation.trim())}>
+          <button className="filled-button" onClick={() => props.onConfirm(completed && schedule, date, completedMinutes, completed, summary, studyLocation.trim(), activityType)}>
             {!completed ? 'Registrar tempo' : 'Concluir'}
           </button>
         </footer>

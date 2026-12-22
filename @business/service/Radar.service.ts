@@ -7,5 +7,5 @@ export type RadarResult = { contests: RadarContest[]; updatedAt: string };
 export const radarService = {
   preferences: () => clientRequest<RadarPreferences>({ url: '/radar/preferences', method: HttpMethod.Get }),
   save: (body: RadarPreferences) => clientRequest<boolean>({ url: '/radar/preferences', method: HttpMethod.Put, body }),
-  contests: () => clientRequest<RadarResult>({ url: '/radar/contests', method: HttpMethod.Get }),
+  contests: () => clientRequest<RadarResult | null>({ url: '/radar/contests', method: HttpMethod.Get }),
 };

@@ -12,4 +12,5 @@ export type SimuladosViewProps = {
   onOpenStudyPlan(): void;
   onOpenContent(): void;
   onOpenCapsule(): void;
+  onOpenTrajectory(): void;
 };

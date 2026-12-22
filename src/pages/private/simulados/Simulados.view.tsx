@@ -192,7 +192,7 @@ function MateriaFormBlock({
 /* ── View ── */
 export function SimuladosView({
   journey, loading, entries: storedEntries, saving, onSave, onDelete,
-  onBack, onOverview, onOpenStudyPlan, onOpenContent, onOpenCapsule,
+  onBack, onOverview, onOpenStudyPlan, onOpenContent, onOpenCapsule, onOpenTrajectory,
 }: SimuladosViewProps) {
   const areas = journey?.knowledgeAreas ?? [];
   const areaIds = areas.map(a => a.id);
@@ -236,8 +236,12 @@ export function SimuladosView({
 
   const totalFormQuestoes = Math.max(0, parseInt(form.totalQuestoes, 10) || 0);
   const acertosForm = Math.max(0, Math.min(parseInt(form.acertosTotal, 10) || 0, totalFormQuestoes));
-  const notaCalculada = totalFormQuestoes > 0 && form.acertosTotal.trim() !== ''
-    ? `${pct(acertosForm, totalFormQuestoes)}%`
+  const detalhamentoQuestoes = Object.values(form.porMateria).reduce((sum, materia) => sum + (parseInt(materia.questoes, 10) || 0), 0);
+  const detalhamentoAcertos = Object.values(form.porMateria).reduce((sum, materia) => sum + (parseInt(materia.acertos, 10) || 0), 0);
+  const detalhamentoCompleto = totalFormQuestoes > 0 && detalhamentoQuestoes === totalFormQuestoes;
+  const acertosEfetivos = detalhamentoCompleto ? detalhamentoAcertos : acertosForm;
+  const notaCalculada = totalFormQuestoes > 0 && (detalhamentoCompleto || form.acertosTotal.trim() !== '')
+    ? `${pct(acertosEfetivos, totalFormQuestoes)}%`
     : '';
 
   const stats = useMemo(() => {
@@ -357,7 +361,7 @@ export function SimuladosView({
       horas: Math.max(0, parseInt(form.horas) || 0),
       minutos: Math.max(0, Math.min(59, parseInt(form.minutos) || 0)),
       totalQuestoes,
-      acertosTotal: parseInt(form.acertosTotal) || 0,
+      acertosTotal: acertosEfetivos,
       notaGeral: notaCalculada,
       porMateria: areas.map(a => {
         const mf = form.porMateria[a.id] ?? emptyMateriaForm();
@@ -383,9 +387,9 @@ export function SimuladosView({
   return (
     <>
     <div className={t.shell}>
-      <JourneyMobileMenu active="simulados" journeyTitle={journey.title} journeyInstitution={journey.institution} onOverview={onOverview} onStudyPlan={onOpenStudyPlan} onCapsule={onOpenCapsule} onContent={onOpenContent} onBack={onBack} />
+      <JourneyMobileMenu active="simulados" journeyTitle={journey.title} journeyInstitution={journey.institution} onOverview={onOverview} onStudyPlan={onOpenStudyPlan} onTrajectory={onOpenTrajectory} onCapsule={onOpenCapsule} onContent={onOpenContent} onBack={onBack} />
 
-      <JourneySidebar active="simulados" journeyTitle={journey.title} journeyInstitution={journey.institution} logoUrl={journey.logoUrl} onOverview={onOverview} onStudyPlan={onOpenStudyPlan} onSimulados={() => {}} onCapsule={onOpenCapsule} onContent={onOpenContent} />
+      <JourneySidebar active="simulados" journeyTitle={journey.title} journeyInstitution={journey.institution} logoUrl={journey.logoUrl} onOverview={onOverview} onStudyPlan={onOpenStudyPlan} onSimulados={() => {}} onTrajectory={onOpenTrajectory} onCapsule={onOpenCapsule} onContent={onOpenContent} />
 
       <main className={t.main}>
         <header className={t.header}>
@@ -580,7 +584,11 @@ export function SimuladosView({
               <div className={t.field}>
                 <span className={t.fieldLabel}>Acertos total</span>
                 <input className={`${t.fieldInput} ${t.noSpin}`} type="number" min="0" placeholder="70"
-                  value={form.acertosTotal} onChange={ev => setField('acertosTotal', ev.target.value)}/>
+                  value={detalhamentoCompleto ? String(detalhamentoAcertos) : form.acertosTotal}
+                  readOnly={detalhamentoCompleto}
+                  title={detalhamentoCompleto ? 'Calculado pela soma dos acertos por matéria.' : undefined}
+                  onChange={ev => setField('acertosTotal', ev.target.value)}/>
+                {detalhamentoCompleto && <span className={t.mfTotalHint}>Calculado pelas matérias</span>}
               </div>
               <div className={t.field}>
                 <span className={t.fieldLabel}>Nota geral <em className={t.fieldLabelEm}>(calculada)</em></span>

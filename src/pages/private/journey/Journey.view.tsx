@@ -172,10 +172,10 @@ export function JourneyView(props: JourneyViewProps) {
 
   return (
     <div className="jd-shell">
-      <JourneyMobileMenu active="overview" journeyTitle={journey.title} journeyInstitution={journey.institution || stageLabel} onStudyPlan={props.onOpenStudyPlan} onSimulados={props.onOpenSimulados} onCapsule={props.onOpenCapsule} onContent={props.onOpenContent} onBack={onBack} />
+      <JourneyMobileMenu active="overview" journeyTitle={journey.title} journeyInstitution={journey.institution || stageLabel} onStudyPlan={props.onOpenStudyPlan} onSimulados={props.onOpenSimulados} onTrajectory={props.onOpenTrajectory} onCapsule={props.onOpenCapsule} onContent={props.onOpenContent} onBack={onBack} />
 
       {/* ── Sidebar ── */}
-      <JourneySidebar active="overview" journeyTitle={journey.title} journeyInstitution={journey.institution || stageLabel} logoUrl={journey.logoUrl} onOverview={() => {}} onStudyPlan={props.onOpenStudyPlan} onSimulados={props.onOpenSimulados} onCapsule={props.onOpenCapsule} onContent={props.onOpenContent} />
+      <JourneySidebar active="overview" journeyTitle={journey.title} journeyInstitution={journey.institution || stageLabel} logoUrl={journey.logoUrl} onOverview={() => {}} onStudyPlan={props.onOpenStudyPlan} onSimulados={props.onOpenSimulados} onTrajectory={props.onOpenTrajectory} onCapsule={props.onOpenCapsule} onContent={props.onOpenContent} />
 
       {/* ── Main ── */}
       <main className="jd-main">
@@ -210,7 +210,7 @@ export function JourneyView(props: JourneyViewProps) {
         <div className="jd-stats-strip">
           <div className="jd-stat jd-stat--p">
             <strong>{fmtMin(summary.studiedMinutes)}</strong>
-            <small>Horas totais</small>
+            <small>Horas totais · {fmtMin(summary.theoryMinutes)} teoria · {fmtMin(summary.practiceMinutes)} prática</small>
           </div>
           <div className="jd-stat jd-stat--t">
             <strong>{summary.questions.toLocaleString('pt-BR')}</strong>

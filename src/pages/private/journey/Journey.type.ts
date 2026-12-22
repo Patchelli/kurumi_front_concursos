@@ -14,4 +14,5 @@ export type JourneyViewProps = {
   onOpenContent(): void;
   onOpenCapsule(): void;
   onOpenSimulados(): void;
+  onOpenTrajectory(): void;
 };

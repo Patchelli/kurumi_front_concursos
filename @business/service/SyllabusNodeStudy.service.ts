@@ -12,7 +12,10 @@ export type SyllabusNodeStudyRequest = {
   summary?: string | null;
   studyLocation?: string | null;
   isReview?: boolean;
+  activityType?: StudyActivityType;
 };
+
+export type StudyActivityType = 'Theory' | 'Practice';
 
 export type SyllabusNodeStudyResponse = {
   syllabusNodeId: number;

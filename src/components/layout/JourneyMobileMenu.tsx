@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { logoutMethod } from '../../utils/logoutMethod';
 
-export type JourneyMobileMenuActive = 'overview' | 'plan' | 'simulados' | 'capsule' | 'content';
+export type JourneyMobileMenuActive = 'overview' | 'plan' | 'simulados' | 'trajectory' | 'capsule' | 'content';
 
 interface JourneyMobileMenuProps {
   active: JourneyMobileMenuActive;
@@ -11,6 +11,7 @@ interface JourneyMobileMenuProps {
   onOverview?: () => void;
   onStudyPlan?: () => void;
   onSimulados?: () => void;
+  onTrajectory?: () => void;
   onCapsule?: () => void;
   onContent?: () => void;
   onBack?: () => void;
@@ -30,6 +31,10 @@ const NAV_ITEMS: Array<{ key: JourneyMobileMenuActive; label: string; icon: Reac
     icon: <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>,
   },
   {
+    key: 'trajectory', label: 'Rota para aprovação',
+    icon: <svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9" /><path d="M16 6h4v4" /></svg>,
+  },
+  {
     key: 'capsule', label: 'Cápsula',
     icon: <svg viewBox="0 0 24 24"><path d="M5 2h14M5 22h14M7 2v6l5 4-5 4v6M17 2v6l-5 4 5 4v6" /></svg>,
   },
@@ -43,6 +48,7 @@ const HANDLERS: Record<JourneyMobileMenuActive, keyof JourneyMobileMenuProps> = 
   overview: 'onOverview',
   plan: 'onStudyPlan',
   simulados: 'onSimulados',
+  trajectory: 'onTrajectory',
   capsule: 'onCapsule',
   content: 'onContent',
 };
@@ -50,12 +56,17 @@ const HANDLERS: Record<JourneyMobileMenuActive, keyof JourneyMobileMenuProps> = 
 export function JourneyMobileMenu(props: JourneyMobileMenuProps) {
   const [open, setOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
 
   function handleNav(key: JourneyMobileMenuActive) {
     setOpen(false);
     if (key === props.active) return;
     const handler = props[HANDLERS[key]] as (() => void) | undefined;
-    handler?.();
+    if (handler) { handler(); return; }
+    if (key === 'trajectory') {
+      const journeyId = location.pathname.match(/^\/jornadas\/([^/]+)/)?.[1];
+      if (journeyId) navigate(`/jornadas/${journeyId}/rota`);
+    }
   }
 
   return (

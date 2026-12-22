@@ -45,6 +45,7 @@ export function SubjectListController() {
       onOpenOverview={() => navigate(`/jornadas/${id}`)}
       onOpenCapsule={() => navigate(`/jornadas/${id}/capsulas`)}
       onOpenSimulados={() => navigate(`/jornadas/${id}/simulados`)}
+      onOpenTrajectory={() => navigate(`/jornadas/${id}/rota`)}
       onSelectArea={areaId => navigate(`/jornadas/${id}/materias/${areaId}`)}
       onAddArea={title => {
         void journeyService.addArea({ id: null, journeyId: Number(id), title, order: journey?.knowledgeAreas.length ?? 0, weight: null, expectedQuestions: null })
@@ -134,6 +135,7 @@ export function SubjectDetailController() {
       onOpenOverview={() => navigate(`/jornadas/${id}`)}
       onOpenCapsule={() => navigate(`/jornadas/${id}/capsulas`)}
       onOpenSimulados={() => navigate(`/jornadas/${id}/simulados`)}
+      onOpenTrajectory={() => navigate(`/jornadas/${id}/rota`)}
       onRemoveNode={nodeId => { void journeyService.removeNode(nodeId).then(() => { toast.success('Conteúdo apagado.'); reload(); }).catch(error => toast.error(getRequestErrorMessage(error, 'Não foi possível apagar o conteúdo.'))); }}
       onDeleteArea={deleteAreaId => {
         void journeyService.removeArea(deleteAreaId)

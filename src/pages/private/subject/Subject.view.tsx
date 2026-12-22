@@ -12,7 +12,7 @@ import { JourneyMobileMenu } from '@components/layout/JourneyMobileMenu';
 import { QuestionRegisterDialog } from '@components/practice/QuestionRegisterDialog';
 import { QuestionNotebookDialog } from '@components/practice/QuestionNotebookDialog';
 
-export function SubjectListView({ journey, loading, onBack, onOpenStudyPlan, onOpenOverview, onOpenCapsule, onOpenSimulados, onSelectArea, onAddArea, onEditArea, onDeleteArea, onListResources, onSaveResource, onDeleteResource }: SubjectListViewProps) {
+export function SubjectListView({ journey, loading, onBack, onOpenStudyPlan, onOpenOverview, onOpenCapsule, onOpenSimulados, onOpenTrajectory, onSelectArea, onAddArea, onEditArea, onDeleteArea, onListResources, onSaveResource, onDeleteResource }: SubjectListViewProps) {
   const [addAreaOpen, setAddAreaOpen] = useState(false);
   const [editAreaTarget, setEditAreaTarget] = useState<{ id: number; title: string } | null>(null);
   const [flashcardArea, setFlashcardArea] = useState<{ id: number; title: string } | null>(null);
@@ -26,8 +26,8 @@ export function SubjectListView({ journey, loading, onBack, onOpenStudyPlan, onO
 
   return (
     <div className="jd-shell">
-      <JourneyMobileMenu active="content" journeyTitle={journey.title} journeyInstitution={journey.institution} onOverview={onOpenOverview} onStudyPlan={onOpenStudyPlan} onSimulados={onOpenSimulados} onCapsule={onOpenCapsule} onBack={onBack} />
-      <JourneySidebar active="content" journeyTitle={journey.title} journeyInstitution={journey.institution} logoUrl={journey.logoUrl} onOverview={onOpenOverview} onStudyPlan={onOpenStudyPlan} onSimulados={onOpenSimulados} onCapsule={onOpenCapsule} onContent={() => {}} />
+      <JourneyMobileMenu active="content" journeyTitle={journey.title} journeyInstitution={journey.institution} onOverview={onOpenOverview} onStudyPlan={onOpenStudyPlan} onSimulados={onOpenSimulados} onTrajectory={onOpenTrajectory} onCapsule={onOpenCapsule} onBack={onBack} />
+      <JourneySidebar active="content" journeyTitle={journey.title} journeyInstitution={journey.institution} logoUrl={journey.logoUrl} onOverview={onOpenOverview} onStudyPlan={onOpenStudyPlan} onSimulados={onOpenSimulados} onTrajectory={onOpenTrajectory} onCapsule={onOpenCapsule} onContent={() => {}} />
       <main className="sb-main">
         <div className="sb-topbar">
           <div>
@@ -101,7 +101,7 @@ export function SubjectListView({ journey, loading, onBack, onOpenStudyPlan, onO
   );
 }
 
-export function SubjectDetailView({ journey, area, loading, onBack, onBackToList, onOpenStudyPlan, onOpenOverview, onOpenCapsule, onOpenSimulados, onRemoveNode, onDeleteArea, onAddTopic, onAddSubtopic, onEditArea, onEditNode, nodeStudy, overviewArea, questionCounts, onQuestionsChanged, onSaveNodeStudy, onListResources, onSaveResource, onDeleteResource, onListAreaResources }: SubjectDetailViewProps) {
+export function SubjectDetailView({ journey, area, loading, onBack, onBackToList, onOpenStudyPlan, onOpenOverview, onOpenCapsule, onOpenSimulados, onOpenTrajectory, onRemoveNode, onDeleteArea, onAddTopic, onAddSubtopic, onEditArea, onEditNode, nodeStudy, overviewArea, questionCounts, onQuestionsChanged, onSaveNodeStudy, onListResources, onSaveResource, onDeleteResource, onListAreaResources }: SubjectDetailViewProps) {
   const pomodoro = usePomodoro();
   const [addTopicOpen, setAddTopicOpen] = useState(false);
   const [addSubtopicTarget, setAddSubtopicTarget] = useState<{ topicId: number; topicTitle: string } | null>(null);
@@ -136,8 +136,8 @@ export function SubjectDetailView({ journey, area, loading, onBack, onBackToList
 
   return (
     <div className="jd-shell">
-      <JourneyMobileMenu active="content" journeyTitle={journey.title} journeyInstitution={journey.institution} onOverview={onOpenOverview} onStudyPlan={onOpenStudyPlan} onSimulados={onOpenSimulados} onCapsule={onOpenCapsule} onBack={onBack} />
-      <JourneySidebar active="content" journeyTitle={journey.title} journeyInstitution={journey.institution} logoUrl={journey.logoUrl} onOverview={onOpenOverview} onStudyPlan={onOpenStudyPlan} onSimulados={onOpenSimulados} onCapsule={onOpenCapsule} onContent={() => {}} />
+      <JourneyMobileMenu active="content" journeyTitle={journey.title} journeyInstitution={journey.institution} onOverview={onOpenOverview} onStudyPlan={onOpenStudyPlan} onSimulados={onOpenSimulados} onTrajectory={onOpenTrajectory} onCapsule={onOpenCapsule} onBack={onBack} />
+      <JourneySidebar active="content" journeyTitle={journey.title} journeyInstitution={journey.institution} logoUrl={journey.logoUrl} onOverview={onOpenOverview} onStudyPlan={onOpenStudyPlan} onSimulados={onOpenSimulados} onTrajectory={onOpenTrajectory} onCapsule={onOpenCapsule} onContent={() => {}} />
       <main className="sb-main">
 
         {/* Topbar */}

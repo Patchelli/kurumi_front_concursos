@@ -234,6 +234,7 @@ export function PlanConfigWizard({ open, onClose, journeyId, areas, configuratio
 }) {
   const [step, setStep] = useState<ConfigStep>(1);
   const [enabled, setEnabled] = useState<Set<number>>(() => new Set(areas.map(a => a.id)));
+  const [orderedAreaIds, setOrderedAreaIds] = useState<number[]>(() => areas.map(area => area.id));
   const [expandedAreas, setExpandedAreas] = useState<Set<number>>(new Set());
   const [affinity, setAffinity] = useState<Map<number, Affinity>>(
     () => new Map(areas.map(a => [a.id, 'Neutra' as Affinity]))
@@ -248,6 +249,9 @@ export function PlanConfigWizard({ open, onClose, journeyId, areas, configuratio
   const [adaptationFlashcardErrorThreshold, setAdaptationFlashcardErrorThreshold] = useState('10');
   const [areaHoursOverride, setAreaHoursOverride] = useState<Map<number, string>>(new Map());
   const [nodeHoursOverride, setNodeHoursOverride] = useState<Map<number, string>>(new Map());
+  const [manualOrderingEnabled, setManualOrderingEnabled] = useState(false);
+  const [orderedNodeIds, setOrderedNodeIds] = useState<number[]>([]);
+  const [draggedNodeId, setDraggedNodeId] = useState<number | null>(null);
   const [expandedLoadAreas, setExpandedLoadAreas] = useState<Set<number>>(new Set());
   const [flashcards, setFlashcards] = useState<FlashcardResponse[]>([]);
 
@@ -261,6 +265,7 @@ export function PlanConfigWizard({ open, onClose, journeyId, areas, configuratio
   useEffect(() => {
     if (!open || !configuration) return;
     setEnabled(new Set(configuration.knowledgeAreaIds));
+    setOrderedAreaIds(configuration.knowledgeAreaIds);
     setAffinity(new Map(Object.entries(configuration.affinity).map(([id, value]) => [Number(id), value as Affinity])));
     setHoursPerTopic(String(configuration.hoursPerTopic));
     setAutomaticAdaptationEnabled(configuration.automaticAdaptationEnabled ?? false);
@@ -270,12 +275,17 @@ export function PlanConfigWizard({ open, onClose, journeyId, areas, configuratio
     setAvailability(Object.fromEntries(DAYS.map(day => [day, configuration.availability[day] ? String(configuration.availability[day]) : ''])) as Record<Day, string>);
     setAreaHoursOverride(new Map(Object.entries(configuration.areaHoursOverride).map(([id, value]) => [Number(id), String(value)])));
     setNodeHoursOverride(new Map(Object.entries(configuration.nodeHoursOverride).map(([id, value]) => [Number(id), String(value)])));
+    setManualOrderingEnabled(configuration.manualOrderingEnabled ?? false);
+    setOrderedNodeIds(configuration.orderedSyllabusNodeIds ?? []);
   }, [open, configuration]);
-
 
   if (!open) return null;
 
-  const activeAreas = areas.filter(a => enabled.has(a.id));
+  const activeAreas = orderedAreaIds
+    .filter(id => enabled.has(id))
+    .map(id => areas.find(area => area.id === id))
+    .filter((area): area is KnowledgeAreaResponse => Boolean(area));
+  const manualNodes = activeAreas.flatMap(area => area.nodes.map(node => ({ area, node })));
   const parsedHours = Math.max(0.5, parseFloat(hoursPerTopic) || 2);
 
   const effectiveAreaHpt = (areaId: number) => {
@@ -291,20 +301,46 @@ export function PlanConfigWizard({ open, onClose, journeyId, areas, configuratio
   });
 
   const weeklyHours = DAYS.reduce((sum, d) => sum + (parseFloat(availability[d]) || 0), 0);
-  const totalPlanHours = activeAreas.reduce((sum, area) =>
-    sum + area.nodes.reduce((s, node) => s + effectiveNodeHpt(node.id, area.id), 0), 0);
+  const plannedNodes = manualOrderingEnabled
+    ? manualNodes.filter(item => orderedNodeIds.includes(item.node.id))
+    : manualNodes;
+  const totalPlanHours = plannedNodes.reduce((sum, item) =>
+    sum + effectiveNodeHpt(item.node.id, item.area.id), 0);
   const weeksNeeded = weeklyHours > 0 ? totalPlanHours / weeklyHours : null;
 
   const toggleArea = (id: number) => setEnabled(prev => {
-    const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n;
+    const next = new Set(prev);
+    const nodeIds = areas.find(area => area.id === id)?.nodes.map(node => node.id) ?? [];
+    if (next.has(id)) {
+      next.delete(id);
+      setOrderedAreaIds(current => current.filter(areaId => areaId !== id));
+      setOrderedNodeIds(current => current.filter(nodeId => !nodeIds.includes(nodeId)));
+    } else {
+      next.add(id);
+      setOrderedAreaIds(current => [...current.filter(areaId => areaId !== id), id]);
+      setOrderedNodeIds(current => [...current, ...nodeIds.filter(nodeId => !current.includes(nodeId))]);
+    }
+    return next;
   });
   const toggleExpand = (id: number) => setExpandedAreas(prev => {
     const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n;
   });
+  const toggleManualNode = (nodeId: number) => setOrderedNodeIds(current => current.includes(nodeId) ? current.filter(id => id !== nodeId) : [...current, nodeId]);
+  const moveManualNode = (nodeId: number, direction: -1 | 1) => setOrderedNodeIds(current => {
+    const index = current.indexOf(nodeId); const destination = index + direction;
+    if (index < 0 || destination < 0 || destination >= current.length) return current;
+    const next = [...current]; [next[index], next[destination]] = [next[destination], next[index]]; return next;
+  });
+  const moveManualNodeTo = (nodeId: number, targetId: number) => setOrderedNodeIds(current => {
+    if (nodeId === targetId) return current;
+    const next = current.filter(id => id !== nodeId); const targetIndex = next.indexOf(targetId);
+    if (targetIndex < 0) return current;
+    next.splice(targetIndex, 0, nodeId); return next;
+  });
 
   const goNext = () => {
     if (step < 5) setStep(s => (s + 1) as ConfigStep);
-    else { const configuration: StudyRoutineConfigurationRequest = { knowledgeAreaIds: activeAreas.map(area => area.id), affinity: Object.fromEntries(affinity), hoursPerTopic: parsedHours, availability: Object.fromEntries(DAYS.map(day => [day, parseFloat(availability[day]) || 0])), areaHoursOverride: Object.fromEntries([...areaHoursOverride].map(([key, value]) => [key, parseFloat(value) || parsedHours])), nodeHoursOverride: Object.fromEntries([...nodeHoursOverride].map(([key, value]) => [key, parseFloat(value) || parsedHours])), automaticAdaptationEnabled, adaptationAccuracyThreshold: Math.min(100, Math.max(1, parseFloat(adaptationAccuracyThreshold) || 60)), adaptationMinimumQuestions: Math.max(1, parseInt(adaptationMinimumQuestions) || 10), adaptationFlashcardErrorThreshold: Math.max(1, parseInt(adaptationFlashcardErrorThreshold) || 10) }; onSave(configuration).then(() => { toast.success('Ciclo de estudos salvo!'); onClose(); }).catch(() => toast.error('Não foi possível salvar o ciclo de estudos.')); }
+    else { const configuration: StudyRoutineConfigurationRequest = { knowledgeAreaIds: activeAreas.map(area => area.id), affinity: Object.fromEntries(affinity), hoursPerTopic: parsedHours, availability: Object.fromEntries(DAYS.map(day => [day, parseFloat(availability[day]) || 0])), areaHoursOverride: Object.fromEntries([...areaHoursOverride].map(([key, value]) => [key, parseFloat(value) || parsedHours])), nodeHoursOverride: Object.fromEntries([...nodeHoursOverride].map(([key, value]) => [key, parseFloat(value) || parsedHours])), automaticAdaptationEnabled, adaptationAccuracyThreshold: Math.min(100, Math.max(1, parseFloat(adaptationAccuracyThreshold) || 60)), adaptationMinimumQuestions: Math.max(1, parseInt(adaptationMinimumQuestions) || 10), adaptationFlashcardErrorThreshold: Math.max(1, parseInt(adaptationFlashcardErrorThreshold) || 10), orderedSyllabusNodeIds: manualOrderingEnabled ? orderedNodeIds : [], manualOrderingEnabled }; onSave(configuration).then(() => { toast.success('Ciclo de estudos salvo!'); onClose(); }).catch(() => toast.error('Não foi possível salvar o ciclo de estudos.')); }
   };
 
   return (
@@ -338,6 +374,14 @@ export function PlanConfigWizard({ open, onClose, journeyId, areas, configuratio
 
         {step === 1 && (
           <div className="sp-wz-stage">
+            <div className="sp-hours-config">
+              <div className="sp-hours-config-label">
+                <strong>Como montar o plano?</strong>
+                <small>Você pode manter a geração automática ou definir a sua própria sequência.</small>
+              </div>
+              <label className="sp-wz-area-check"><input type="radio" name="plan-mode" checked={!manualOrderingEnabled} onChange={() => setManualOrderingEnabled(false)} /> Gerar automaticamente</label>
+              <label className="sp-wz-area-check"><input type="radio" name="plan-mode" checked={manualOrderingEnabled} onChange={() => { setManualOrderingEnabled(true); setOrderedNodeIds(current => current.length ? current : areas.filter(area => enabled.has(area.id)).flatMap(area => area.nodes.map(node => node.id))); }} /> Modo livre</label>
+            </div>
             <p className="sp-wz-desc">Selecione as matérias e expanda para escolher os tópicos e ver seus flashcards.</p>
             <div className="sp-wz-areas">
               {areas.map(area => {
@@ -387,6 +431,22 @@ export function PlanConfigWizard({ open, onClose, journeyId, areas, configuratio
                 );
               })}
             </div>
+            {manualOrderingEnabled && (
+              <section className="sp-wz-topics" aria-label="Ordem dos conteúdos">
+                <p className="sp-wz-desc">Escolha os conteúdos e arraste para definir a ordem. A distribuição nos dias continuará usando sua disponibilidade.</p>
+                {orderedNodeIds.map((nodeId, index) => {
+                  const item = manualNodes.find(candidate => candidate.node.id === nodeId);
+                  if (!item) return null;
+                  return <div key={nodeId} className="sp-wz-topic" draggable onDragStart={() => setDraggedNodeId(nodeId)} onDragOver={event => event.preventDefault()} onDrop={() => { if (draggedNodeId !== null) moveManualNodeTo(draggedNodeId, nodeId); setDraggedNodeId(null); }}>
+                    <span className="sp-wz-topic-title">{index + 1}. {item.node.title} <small>{item.area.title}</small></span>
+                    <button type="button" disabled={index === 0} onClick={() => moveManualNode(nodeId, -1)} aria-label={`Mover ${item.node.title} para cima`}>↑</button>
+                    <button type="button" disabled={index === orderedNodeIds.length - 1} onClick={() => moveManualNode(nodeId, 1)} aria-label={`Mover ${item.node.title} para baixo`}>↓</button>
+                    <button type="button" onClick={() => toggleManualNode(nodeId)} aria-label={`Remover ${item.node.title}`}>Remover</button>
+                  </div>;
+                })}
+                {manualNodes.filter(item => !orderedNodeIds.includes(item.node.id)).map(item => <div key={item.node.id} className="sp-wz-topic"><span className="sp-wz-topic-title">{item.node.title} <small>{item.area.title}</small></span><button type="button" onClick={() => toggleManualNode(item.node.id)}>Adicionar</button></div>)}
+              </section>
+            )}
           </div>
         )}
 
@@ -557,7 +617,7 @@ export function PlanConfigWizard({ open, onClose, journeyId, areas, configuratio
                 </div>
                 <div className="sp-plan-summary-divider" />
                 <div className="sp-plan-summary-stat">
-                  <strong>{activeAreas.reduce((s, a) => s + a.nodes.length, 0)}</strong>
+                  <strong>{plannedNodes.length}</strong>
                   <small>tópicos no ciclo</small>
                 </div>
                 {weeksNeeded !== null && (
@@ -670,6 +730,7 @@ export function PomodoroPanel({
   const [seconds, setSeconds] = useState(restored?.currentPhaseSeconds ?? 0);
   const [focusSeconds, setFocusSeconds] = useState(restored?.accumulatedFocusSeconds ?? 0);
   const [phase, setPhase] = useState<PomodoroPhase>('foco');
+  const [activityType, setActivityType] = useState<'Theory' | 'Practice'>('Theory');
   const [ciclo, setCiclo] = useState(1);
   const [config, setConfig] = useState<PomodoroConfig>(POMO_DEFAULT);
   const [minimized, setMinimized] = useState(false);
@@ -697,6 +758,7 @@ export function PomodoroPanel({
     setCiclo(restored.currentCycle);
     setConfig({ focoMin: restored.focusMinutes, pausaMin: restored.shortBreakMinutes, longaMin: restored.longBreakMinutes, ciclos: restored.cycles });
     setPhaseAlert(restored.phaseCompleted);
+    setActivityType(restored.activityType === 'Practice' ? 'Practice' : 'Theory');
   }, [restored?.id]);
 
   // ── Context selectors ──
@@ -729,7 +791,7 @@ export function PomodoroPanel({
         currentPhaseSeconds: changes?.currentPhaseSeconds ?? seconds,
         focusMinutes: config.focoMin, shortBreakMinutes: config.pausaMin,
         longBreakMinutes: config.longaMin, cycles: config.ciclos,
-        currentCycle: changes?.currentCycle ?? ciclo,
+        currentCycle: changes?.currentCycle ?? ciclo, activityType,
       });
     } catch { toast.error('Não foi possível salvar o temporizador.'); return null; }
     finally { setPersisting(false); }
@@ -1113,6 +1175,11 @@ export function PomodoroPanel({
               {subs.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}
             </select>
           )}
+          <select className="pm-sel" value={activityType} disabled={focusSeconds > 0}
+            onChange={e => setActivityType(e.target.value as 'Theory' | 'Practice')}>
+            <option value="Theory">Teoria</option>
+            <option value="Practice">Prática</option>
+          </select>
         </div>
       )}
 

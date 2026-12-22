@@ -3,6 +3,7 @@ import { clientRequest } from './base/httpHandler.service';
 
 export type StudyTimerMode = 'Free' | 'Pomodoro';
 export type StudyTimerPhase = 'Focus' | 'ShortBreak' | 'LongBreak';
+export type StudyActivityType = 'Theory' | 'Practice' | 'Unclassified';
 
 export type StudyTimerState = {
   id: number;
@@ -19,6 +20,7 @@ export type StudyTimerState = {
   longBreakMinutes: number;
   cycles: number;
   currentCycle: number;
+  activityType: StudyActivityType;
   serverNow: string;
   phaseCompleted: boolean;
 };

@@ -11,6 +11,7 @@ export type SubjectListViewProps = {
   onOpenOverview(): void;
   onOpenCapsule(): void;
   onOpenSimulados(): void;
+  onOpenTrajectory(): void;
   onSelectArea(areaId: number): void;
   onAddArea(title: string): void;
   onEditArea(areaId: number, title: string): void;
@@ -30,6 +31,7 @@ export type SubjectDetailViewProps = {
   onOpenOverview(): void;
   onOpenCapsule(): void;
   onOpenSimulados(): void;
+  onOpenTrajectory(): void;
   onRemoveNode(id: number): void;
   onDeleteArea(areaId: number): void;
   onAddTopic(areaId: number, title: string): void;

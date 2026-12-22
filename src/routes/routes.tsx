@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { Home, Journey, StudyPlan, SubjectList, SubjectDetail, Capsule, Calendar, Simulados, Profile, Radar } from './imports/private.imports';
+import { Home, Journey, StudyPlan, SubjectList, SubjectDetail, Capsule, Calendar, Simulados, Profile, Radar, JourneyTrajectory } from './imports/private.imports';
 import { Login, Register } from './imports/public.imports';
 import { AdminUsers } from './imports/admin.imports';
 import { AdminRoute, PrivateRoute } from './security_routes';
@@ -21,6 +21,7 @@ export default function RoutesApp() {
     <Route path="/jornadas/:id/materias/:areaId" element={<PrivateRoute><SubjectDetail /></PrivateRoute>} />
     <Route path="/jornadas/:id/capsulas" element={<PrivateRoute><Capsule /></PrivateRoute>} />
     <Route path="/jornadas/:id/simulados" element={<PrivateRoute><Simulados /></PrivateRoute>} />
+    <Route path="/jornadas/:id/rota" element={<PrivateRoute><JourneyTrajectory /></PrivateRoute>} />
     <Route path="/perfil" element={<PrivateRoute><Profile /></PrivateRoute>} />
     <Route path="/admin" element={<Navigate to="/admin/usuarios" replace />} />
     <Route path="/admin/usuarios" element={<AdminRoute><AdminUsers /></AdminRoute>} />

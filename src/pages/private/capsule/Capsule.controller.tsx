@@ -81,6 +81,7 @@ export function CapsuleController() {
       onOpenStudyPlan={() => navigate(`/jornadas/${id}/plano`)}
       onOpenContent={() => navigate(`/jornadas/${id}/materias`)}
       onOpenSimulados={() => navigate(`/jornadas/${id}/simulados`)}
+      onOpenTrajectory={() => navigate(`/jornadas/${id}/rota`)}
       onCreate={onCreate}
       onOpen={onOpen}
       onDelete={onDelete}

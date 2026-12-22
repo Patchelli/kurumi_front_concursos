@@ -88,6 +88,7 @@ export function JourneyController() {
         onOpenContent={() => navigate(`/jornadas/${id}/materias`)}
         onOpenCapsule={() => navigate(`/jornadas/${id}/capsulas`)}
         onOpenSimulados={() => navigate(`/jornadas/${id}/simulados`)}
+        onOpenTrajectory={() => navigate(`/jornadas/${id}/rota`)}
       />
       <InputDialog
         open={Boolean(inputDialog)}

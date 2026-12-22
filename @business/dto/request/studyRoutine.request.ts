@@ -11,6 +11,8 @@ export type StudyRoutineConfigurationRequest = {
   adaptationAccuracyThreshold: number;
   adaptationMinimumQuestions: number;
   adaptationFlashcardErrorThreshold: number;
+  orderedSyllabusNodeIds?: number[];
+  manualOrderingEnabled?: boolean;
 };
 
 export type StudyRoutineRegisterRequest = {

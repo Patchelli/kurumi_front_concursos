@@ -24,7 +24,10 @@ export default function RadarController() {
         if (!active) return;
         setForm(preferences); setSaved(preferences);
         const response = await radarService.contests();
-        if (active) setResult(response);
+        if (active) {
+          if (response) setResult(response);
+          else setError('O PCI Concursos está indisponível no momento. Tente novamente em instantes.');
+        }
       } catch { if (active) setError('Não foi possível carregar o Radar. Tente novamente.'); }
       finally { if (active) setLoading(false); }
     }
@@ -47,7 +50,10 @@ export default function RadarController() {
         setSaved(preferences); setForm(preferences);
       }
       const response = await radarService.contests();
-      if (mounted.current) setResult(response);
+      if (mounted.current) {
+        if (response) setResult(response);
+        else setError('O PCI Concursos está indisponível no momento. Tente novamente em instantes.');
+      }
     } catch { if (mounted.current) setError('Não foi possível concluir a consulta. Tente novamente em instantes.'); }
     finally { if (mounted.current) setLoading(false); }
   }
